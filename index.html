@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16×16 像素畫創作工具</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --panel: #1e1e24;
+      --text: #f3f4f6;
+      --border: #3a3a45;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none; /* 防止拖曳畫畫時誤選到文字 */
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+    }
+
+    /* 工具列樣式 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: var(--panel);
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      max-width: 560px;
+    }
+
+    .color-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    input[type="color"] {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    button {
+      background-color: #2a2a35;
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background-color: #363645;
+    }
+
+    /* 目前選中工具的高亮邊框提示 */
+    button.active {
+      border-color: var(--accent);
+      background-color: rgba(56, 189, 248, 0.15);
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+    }
+
+    button.danger:hover {
+      border-color: var(--danger);
+      background-color: rgba(239, 68, 68, 0.2);
+    }
+
+    button.download {
+      background-color: #0284c7;
+      border-color: #0284c7;
+    }
+
+    button.download:hover {
+      background-color: #0369a1;
+    }
+
+    /* 16x16 畫布容器 */
+    .canvas-container {
+      padding: 10px;
+      background-color: var(--panel);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      grid-template-rows: repeat(16, 1fr);
+      width: 480px;
+      height: 480px;
+      max-width: 85vw;
+      max-height: 85vw;
+      background-color: #ffffff;
+      cursor: crosshair;
+    }
+
+    .pixel {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+    }
+
+    /* 顯示網格線的樣式 */
+    #grid.show-grid .pixel {
+      border-right: 1px solid rgba(0, 0, 0, 0.12);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>16×16 像素畫創作工具</h1>
+
+  <!-- 控制面板 -->
+  <div class="toolbar">
+    <label class="color-picker-wrap">
+      顏色
+      <input type="color" id="colorPicker" value="#1e293b" />
+    </label>
+
+    <button id="penBtn" class="active">畫筆</button>
+    <button id="eraserBtn">橡皮擦</button>
+    <button id="gridToggleBtn" class="active">隱藏格線</button>
+    <button id="clearBtn" class="danger">清空畫布</button>
+    <button id="downloadBtn" class="download">下載 PNG</button>
+  </div>
+
+  <!-- 像素網格 -->
+  <div class="canvas-container">
+    <div id="grid" class="show-grid"></div>
+  </div>
+
+  <p class="hint">點擊或按住滑鼠拖曳即可連續上色</p>
+
+  <script>
+    const GRID_SIZE = 16;
+    const EMPTY_COLOR = "#ffffff";
+
+    const gridEl = document.getElementById("grid");
+    const colorPicker = document.getElementById("colorPicker");
+    const penBtn = document.getElementById("penBtn");
+    const eraserBtn = document.getElementById("eraserBtn");
+    const gridToggleBtn = document.getElementById("gridToggleBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    let currentMode = "pen"; // "pen" 或 "eraser"
+    let isDrawing = false;
+    let showGrid = true;
+
+    // 1. 動態生成 16x16 像素網格
+    const pixels = [];
+    for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+      const pixel = document.createElement("div");
+      pixel.classList.add("pixel");
+      pixel.dataset.color = EMPTY_COLOR;
+
+      // 點擊立即上色
+      pixel.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        paintPixel(pixel);
+      });
+
+      // 按住滑鼠拖曳連續上色
+      pixel.addEventListener("mouseover", () => {
+        if (isDrawing) {
+          paintPixel(pixel);
+        }
+      });
+
+      gridEl.appendChild(pixel);
+      pixels.push(pixel);
+    }
+
+    // 視窗層級的滑鼠放開偵測（防止滑鼠拖出畫布外卡住）
+    window.addEventListener("mouseup", () => {
+      isDrawing = false;
+    });
+
+    // 上色 / 擦除邏輯
+    function paintPixel(pixel) {
+      const color = currentMode === "eraser" ? EMPTY_COLOR : colorPicker.value;
+      pixel.style.backgroundColor = color;
+      pixel.dataset.color = color;
+    }
+
+    // 2. 工具模式切換與高亮提示
+    function updateModeUI() {
+      penBtn.classList.toggle("active", currentMode === "pen");
+      eraserBtn.classList.toggle("active", currentMode === "eraser");
+    }
+
+    penBtn.addEventListener("click", () => {
+      currentMode = "pen";
+      updateModeUI();
+    });
+
+    eraserBtn.addEventListener("click", () => {
+      currentMode = "eraser";
+      updateModeUI();
+    });
+
+    // 選顏色時自動切回畫筆模式，體驗更順手
+    colorPicker.addEventListener("input", () => {
+      currentMode = "pen";
+      updateModeUI();
+    });
+
+    // 3. 網格線顯示 / 隱藏切換
+    gridToggleBtn.addEventListener("click", () => {
+      showGrid = !showGrid;
+      gridEl.classList.toggle("show-grid", showGrid);
+      gridToggleBtn.classList.toggle("active", showGrid);
+      gridToggleBtn.textContent = showGrid ? "隱藏格線" : "顯示格線";
+    });
+
+    // 4. 清空畫布（含 confirm 誤觸確認防呆）
+    clearBtn.addEventListener("click", () => {
+      const confirmed = confirm("確定要清空整張畫布嗎？清空後無法復原喔！");
+      if (!confirmed) return;
+
+      pixels.forEach((pixel) => {
+        pixel.style.backgroundColor = EMPTY_COLOR;
+        pixel.dataset.color = EMPTY_COLOR;
+      });
+    });
+
+    // 5. 利用 HTML5 <canvas> API 匯出高解析度 PNG
+    downloadBtn.addEventListener("click", () => {
+      const exportCanvas = document.createElement("canvas");
+      const scale = 32; // 每個像素放大為 32x32，總解析度 512x512
+      exportCanvas.width = GRID_SIZE * scale;
+      exportCanvas.height = GRID_SIZE * scale;
+
+      const ctx = exportCanvas.getContext("2d");
+
+      for (let row = 0; row < GRID_SIZE; row++) {
+        for (let col = 0; col < GRID_SIZE; col++) {
+          const index = row * GRID_SIZE + col;
+          ctx.fillStyle = pixels[index].dataset.color || EMPTY_COLOR;
+          ctx.fillRect(col * scale, row * scale, scale, scale);
+        }
+      }
+
+      const link = document.createElement("a");
+      link.download = "pixel-art-16x16.png";
+      link.href = exportCanvas.toDataURL("image/png");
+      link.click();
+    });
+  </script>
+
+</body>
+</html>
