@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Jumper</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            background: radial-gradient(circle at top, #1e272e, #0f172a);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 12px;
+            min-height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #0f172a; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 1080px;
+            animation: fadeIn 0.3s ease;
+            padding-bottom: 30px;
+        }
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #achievement-toast {
+            position: fixed;
+            top: -100px;
+            right: 20px;
+            background: linear-gradient(135deg, #f59e0b, #b45309);
+            border: 2px solid #fde047;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+            z-index: 9999;
+            transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        #achievement-toast.show { top: 20px; }
+
+        /* === 第一頁：角色創造工坊 === */
+        .creator-card {
+            background: rgba(30, 41, 59, 0.96);
+            border: 2px solid #475569;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 680px;
+        }
+        .title-banner {
+            font-size: 30px;
+            font-weight: 900;
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0 0 6px 0;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            letter-spacing: 1px;
+            padding: 4px 12px;
+        }
+        #egg-status-hint {
+            font-size: 12px;
+            color: #facc15;
+            margin-bottom: 10px;
+            height: 18px;
+            font-weight: bold;
+        }
+
+        .account-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .account-info {
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+        .account-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .mini-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .difficulty-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            width: 100%;
+            justify-content: center;
+        }
+        .diff-btn {
+            flex: 1;
+            max-width: 260px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #475569;
+            background: #0f172a;
+            color: #94a3b8;
+            text-align: center;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .diff-btn.active-easy {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+        .diff-btn.active-hard {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .mode-switch {
+            display: flex;
+            background: #0f172a;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #334155;
+        }
+        .mode-btn {
+            background: transparent;
+            color: #94a3b8;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            border: none;
+            cursor: pointer;
+        }
+        .mode-btn.active {
+            background: #38bdf8;
+            color: #0f172a;
+            font-weight: bold;
+        }
+        .presets {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .preset-btn {
+            background: #334155;
+            color: white;
+            border: 1px solid #64748b;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .preset-btn:hover { background: #38bdf8; color: #0f172a; }
+        .palette {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+        .swatch {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid white;
+            cursor: pointer;
+        }
+        .swatch:hover { transform: scale(1.15); }
+        .tool-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button, select, input { font-family: inherit; }
+        button, select {
+            padding: 7px 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .btn-tool { background: #475569; color: white; }
+        .btn-tool.active { outline: 2px solid #facc15; background: #1e293b; }
+
+        .canvas-box {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            border: 3px solid #38bdf8;
+            border-radius: 8px;
+            background-image: linear-gradient(45deg, #334155 25%, transparent 25%),
+                              linear-gradient(-45deg, #334155 25%, transparent 25%),
+                              linear-gradient(45deg, transparent 75%, #334155 75%),
+                              linear-gradient(-45deg, transparent 75%, #334155 75%);
+            background-size: 20px 20px;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+        }
+        #pixel-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            grid-template-rows: repeat(16, 1fr);
+            width: 100%;
+            height: 100%;
+        }
+        .pixel { border: 1px solid rgba(255,255,255,0.08); }
+        #smooth-canvas {
+            display: none;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+        .start-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-top: 16px;
+        }
+        .start-adventure-btn {
+            background: linear-gradient(90deg, #10b981, #059669);
+            color: white;
+            font-size: 16px;
+            padding: 13px 20px;
+            border-radius: 30px;
+            flex: 1;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+        .continue-save-btn {
+            background: linear-gradient(90deg, #38bdf8, #0284c7);
+            color: #0f172a;
+            font-size: 16px;
+            padding: 13px 20px;
+            border-radius: 30px;
+            flex: 1;
+            display: none;
+            box-shadow: 0 5px 15px rgba(56, 189, 248, 0.35);
+        }
+
+        /* === 第二頁：冒險舞台 === */
+        .game-wrapper {
+            position: relative;
+            width: 100%;
+            background: #0f172a;
+            border: 3px solid #475569;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+        }
+        .hud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: #1e293b;
+            padding: 10px 15px;
+            border-bottom: 2px solid #334155;
+            font-size: 13px;
+        }
+        .back-btn { background: #f59e0b; color: #0f172a; }
+        .shop-btn {
+            background: linear-gradient(90deg, #facc15, #f59e0b);
+            color: #0f172a;
+        }
+        .ach-btn { background: #8b5cf6; color: white; }
+        .save-btn { background: #0ea5e9; color: #0f172a; }
+        .stat-badge {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid #475569;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+        .level-title-badge {
+            background: #0f172a;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .boss-bar-container {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, 0.25);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid #ef4444;
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 900;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: #0f172a;
+            border: 3px solid #facc15;
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-close-x {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #ef4444;
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #ach-scroll-area {
+            max-height: 290px;
+            overflow-y: scroll;
+            padding-right: 8px;
+            margin-bottom: 10px;
+            border-top: 1px solid #334155;
+            border-bottom: 1px solid #334155;
+            padding-top: 10px;
+        }
+        #ach-scroll-area::-webkit-scrollbar { width: 10px; }
+        #ach-scroll-area::-webkit-scrollbar-track { background: #1e293b; border-radius: 5px; }
+        #ach-scroll-area::-webkit-scrollbar-thumb { background: #a855f7; border-radius: 5px; }
+
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+        .buy-btn {
+            background: #10b981;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        .buy-btn:hover:not(:disabled) { background: #059669; }
+        .buy-btn:disabled {
+            background: #475569;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0;
+        }
+        .summary-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .mobile-controls {
+            display: none;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 12px;
+            padding: 0 8px;
+            user-select: none;
+        }
+        .d-pad, .action-pad { display: flex; gap: 8px; }
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 18px;
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            border: 2px solid rgba(255,255,255,0.35);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+        }
+        .ctrl-btn:active, .ctrl-btn.pressed {
+            background: rgba(56, 189, 248, 0.6);
+            transform: scale(0.94);
+        }
+        .skill-btn { background: rgba(250, 204, 21, 0.35); font-size: 12px; width: 62px; }
+        .jump-btn { background: rgba(244, 63, 94, 0.45); font-size: 15px; width: 76px; }
+        @media (max-width: 900px) {
+            .mobile-controls { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="achievement-toast">
+    <span style="font-size:28px;">🏆</span>
+    <div>
+        <div style="font-size:12px; color:#fef08a; font-weight:bold;">提示通知</div>
+        <div id="ach-toast-title" style="font-size:15px; font-weight:900;">成就名稱</div>
+    </div>
+</div>
+
+<!-- ==================== 第一頁：角色創造工坊 ==================== -->
+<div id="page-editor" class="page active">
+    <div class="creator-card">
+        <h1 class="title-banner" id="secret-title">Pixel Jumper</h1>
+        <div id="egg-status-hint"></div>
+
+        <div class="account-bar">
+            <div class="account-info">
+                👤 玩家：<b id="current-user-label" style="color:#38bdf8;">訪客（未登入）</b>
+                <span id="save-summary-label" style="color:#94a3b8; font-size:12px;"></span>
+            </div>
+            <div class="account-actions">
+                <button id="open-login-btn" class="mini-btn" style="background:#38bdf8; color:#0f172a;">🔑 登入 / 切換存檔</button>
+            </div>
+        </div>
+
+        <div class="difficulty-box">
+            <button id="diff-easy-btn" class="diff-btn active-easy">
+                <div style="font-size:15px; font-weight:bold;">🟢 簡單冒險模式</div>
+                <div style="font-size:11px; margin-top:2px;">獨立存檔・可使用商店・每關限購 1 種技能</div>
+            </button>
+            <button id="diff-hard-btn" class="diff-btn">
+                <div style="font-size:15px; font-weight:bold;">🔴 硬派困難模式</div>
+                <div style="font-size:11px; margin-top:2px;">獨立存檔・禁用商店・10顆心・歸零重來</div>
+            </button>
+        </div>
+
+        <div class="mode-switch">
+            <button id="mode-pixel-btn" class="mode-btn active">🟦 像素網格模式</button>
+            <button id="mode-smooth-btn" class="mode-btn">🖌️ 平滑自由畫筆</button>
+        </div>
+
+        <div class="presets" id="preset-bar">
+            <button class="preset-btn" onclick="loadPreset('robot')">🤖 星際機器人</button>
+            <button class="preset-btn" onclick="loadPreset('cat')">🐱 像素小貓咪</button>
+            <button class="preset-btn" onclick="loadPreset('slime')">💧 黃金史萊姆</button>
+            <button class="preset-btn" onclick="loadPreset('ghost')">👻 迷你小幽靈</button>
+        </div>
+
+        <div class="palette" id="palette">
+            <input type="color" id="color-picker" value="#38bdf8" title="自訂顏色">
+        </div>
+
+        <div class="tool-row">
+            <button id="pen-btn" class="btn-tool active">🖌️ 畫筆</button>
+            <button id="eyedropper-btn" class="btn-tool">💉 滴管</button>
+            <button id="eraser-btn" class="btn-tool">🧹 橡皮擦</button>
+            <button id="undo-btn" class="btn-tool">↩️ 上一步</button>
+            <button id="clear-btn" class="btn-tool">🗑️ 清空</button>
+            <div id="brush-size-box" style="display:none; align-items:center; gap:4px; font-size:12px;">
+                <span>粗細:</span>
+                <input type="range" id="brush-size" min="4" max="28" value="12" style="width:65px;">
+            </div>
+        </div>
+
+        <div class="canvas-box">
+            <div id="pixel-grid"></div>
+            <canvas id="smooth-canvas" width="320" height="320"></canvas>
+        </div>
+
+        <div class="start-row">
+            <button id="go-game-btn" class="start-adventure-btn">🚀 全新冒險</button>
+            <button id="continue-game-btn" class="continue-save-btn">▶️ 繼續上次進度</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 第二頁：冒險舞台 ==================== -->
+<div id="page-game" class="page">
+    <div class="game-wrapper">
+        <div class="hud">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button id="back-editor-btn" class="back-btn">🎨 返回主選單</button>
+                <span id="current-level-label" class="level-title-badge">第 1 關：星光草原</span>
+                <select id="level-select" style="display:none; background:#0f172a; color:#38bdf8; border:1px solid #38bdf8;"></select>
+                <span id="mode-badge" class="stat-badge" style="color:#34d399;">🟢 簡單版</span>
+                <span class="stat-badge" style="color:#f87171;">❤️ 生命：<b id="hp-count">1</b></span>
+                <span class="stat-badge" style="color:#fde047;" title="已使用金幣 / 已搜集金幣">🪙 金幣：<b id="coin-status">0 / 0</b></span>
+                <span class="stat-badge" style="color:#93c5fd;">⏱️ <b id="timer-display">00:00</b></span>
+                <span id="active-skill-badge" class="stat-badge" style="color:#38bdf8; display:none;">✨ 技能：無</span>
+                <button id="open-shop-btn" class="shop-btn">🛒 技能商店</button>
+                <button id="open-ach-btn" class="ach-btn">🏆 成就</button>
+                <button id="manual-save-btn" class="save-btn">💾 存檔</button>
+            </div>
+
+            <div id="boss-hp-box" class="boss-bar-container">
+                <span id="boss-name" style="color:#f87171; font-weight:bold;">魔王</span>
+                <span>👾 HP: <b id="boss-hp" style="color:#fde047; font-size:16px;">5</b></span>
+            </div>
+
+            <div style="font-size:12px; color:#38bdf8; font-weight:bold;">
+                <span id="status-msg">方向鍵移動 / 空白鍵跳躍 / Shift衝刺 / F射箭 / E開盾</span>
+            </div>
+        </div>
+
+        <canvas id="game-canvas" width="1000" height="520"></canvas>
+    </div>
+
+    <div class="mobile-controls">
+        <div class="d-pad">
+            <button class="ctrl-btn" id="btn-left">⬅️</button>
+            <button class="ctrl-btn" id="btn-right">➡️</button>
+        </div>
+        <div class="action-pad">
+            <button class="ctrl-btn skill-btn" id="btn-dash" style="display:none;">💨衝刺</button>
+            <button class="ctrl-btn skill-btn" id="btn-shoot" style="display:none;">🏹射箭</button>
+            <button class="ctrl-btn skill-btn" id="btn-shield" style="display:none;">🛡️開盾</button>
+            <button class="ctrl-btn jump-btn" id="btn-jump">跳躍⬆️</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 技能商店彈窗（每關限購 1 種） ==================== -->
+<div id="shop-backdrop" class="modal-backdrop">
+    <div class="modal-box" id="shop-modal-box">
+        <button class="modal-close-x" id="shop-close-x">✖</button>
+        <h2 style="margin:0 0 6px 0; color:#facc15;">🛒 勇者單關技能商店</h2>
+        <p style="margin:0 0 6px 0; font-size:13px; color:#cbd5e1;">
+            可用金幣餘額：<b id="shop-available" style="color:#34d399;">0</b> 枚
+            （已花費 / 已搜集：<b id="shop-coin-ratio" style="color:#fde047;">0 / 0</b>）
+        </p>
+        <p id="shop-limit-note" style="margin:0 0 12px 0; font-size:12px; color:#f97316; font-weight:bold;">
+            ⚠️ 每關只能購買 1 種技能，僅限本關生效，下一關重置；若此關失敗會退還金幣！
+        </p>
+
+        <div class="shop-item">
+            <div>
+                <div style="font-weight:bold; color:#38bdf8;">⚡ 移速提升 (本關生效)</div>
+                <div style="font-size:12px; color:#94a3b8;">移動速度提升 45%，輕鬆閃避火球與陷阱。</div>
+            </div>
+            <button id="buy-speed-btn" class="buy-btn">3 🪙 購買</button>
+        </div>
+
+        <div class="shop-item">
+            <div>
+                <div style="font-weight:bold; color:#a855f7;">🦘 跳躍提升 (本關生效)</div>
+                <div style="font-size:12px; color:#94a3b8;">跳躍高度大幅增加，更好閃避與踩頭。</div>
+            </div>
+            <button id="buy-jump-btn" class="buy-btn">3 🪙 購買</button>
+        </div>
+
+        <div class="shop-item">
+            <div>
+                <div style="font-weight:bold; color:#22d3ee;">💨 閃現衝刺 (本關生效)</div>
+                <div style="font-size:12px; color:#94a3b8;">按 Shift 鍵（或衝刺鍵）快速突進，衝刺期間有無敵保護！</div>
+            </div>
+            <button id="buy-dash-btn" class="buy-btn">3 🪙 購買</button>
+        </div>
+
+        <div class="shop-item">
+            <div>
+                <div style="font-weight:bold; color:#f87171;">❤️ 額外愛心 +1 (本關生效)</div>
+                <div style="font-size:12px; color:#94a3b8;">本關生命 +1，可多抵擋一次怪物或陷阱傷害。</div>
+            </div>
+            <button id="buy-heart-btn" class="buy-btn">4 🪙 購買</button>
+        </div>
+
+        <div class="shop-item">
+            <div>
+                <div style="font-weight:bold; color:#facc15;">🏹 遠距離弓箭 (本關生效)</div>
+                <div style="font-size:12px; color:#94a3b8;">按 F 鍵（或射箭鍵）發射弓箭攻擊，有 0.8 秒 CD 不能連發。</div>
+            </div>
+            <button id="buy-bow-btn" class="buy-btn">4 🪙 購買</button>
+        </div>
+
+        <div class="shop-item">
+            <div>
+                <div style="font-weight:bold; color:#10b981;">🛡️ 防禦盾 10 秒 (僅 Boss 關可購)</div>
+                <div style="font-size:12px; color:#94a3b8;">按 E 鍵（或開盾鍵）開啟護盾，持續 10 秒無敵！</div>
+            </div>
+            <button id="buy-shield-btn" class="buy-btn">5 🪙 購買</button>
+        </div>
+
+        <button id="shop-close-btn" style="background:#38bdf8; color:#0f172a; width:100%; margin-top:8px; padding:12px; font-size:15px;">✔ 關閉商店並繼續遊戲</button>
+    </div>
+</div>
+
+<!-- ==================== 成就列表彈窗 ==================== -->
+<div id="ach-backdrop" class="modal-backdrop">
+    <div class="modal-box" style="border-color:#a855f7;">
+        <button class="modal-close-x" id="ach-close-x">✖</button>
+        <h2 style="margin:0 0 6px 0; color:#c084fc;">🏆 勇者成就館</h2>
+        <p style="margin:0 0 10px 0; font-size:12px; color:#94a3b8;">向下滑動可查看所有成就（會隨難度分開存檔）</p>
+        <div id="ach-scroll-area">
+            <div id="ach-list"></div>
+        </div>
+        <button id="ach-close-btn" style="background:#a855f7; color:white; width:100%; padding:12px; font-size:15px;">關閉成就館</button>
+    </div>
+</div>
+
+<!-- ==================== 登入 / 切換存檔彈窗 ==================== -->
+<div id="login-backdrop" class="modal-backdrop">
+    <div class="modal-box" style="border-color:#38bdf8;">
+        <button class="modal-close-x" id="login-close-x">✖</button>
+        <h2 style="margin:0 0 8px 0; color:#38bdf8;">🔑 玩家登入 / 存檔紀錄</h2>
+        <p style="margin:0 0 12px 0; font-size:13px; color:#cbd5e1;">
+            輸入你的自訂暱稱即可登入。<b>簡單模式</b>與<b>困難模式</b>會分別獨立儲存關卡、金幣、成就與累計時間！
+        </p>
+        <input type="text" id="login-username-input" placeholder="請輸入玩家暱稱（例如：勇者小明）" maxlength="16"
+            style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:white; margin-bottom:12px; font-size:14px;">
+        <div style="display:flex; gap:8px;">
+            <button id="confirm-login-btn" style="flex:1; background:#10b981; color:white; padding:10px;">登入並讀取存檔</button>
+            <button id="logout-btn" style="background:#475569; color:white; padding:10px;">登出訪客</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 最終結算畫面 ==================== -->
+<div id="summary-backdrop" class="modal-backdrop">
+    <div class="modal-box" style="border-color:#fde047; text-align:center;">
+        <h2 id="summary-title" style="margin:0 0 6px 0; color:#fde047; font-size:24px;">🏆 冒險通關結算</h2>
+        <p id="summary-subtitle" style="margin:0; font-size:13px; color:#cbd5e1;">恭喜你完成這場像素大冒險！</p>
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div style="font-size:12px; color:#94a3b8;">遊玩模式</div>
+                <div id="sum-mode" style="font-size:16px; font-weight:bold; color:#34d399; margin-top:4px;">簡單模式</div>
+            </div>
+            <div class="summary-card">
+                <div style="font-size:12px; color:#94a3b8;">累計通關時間</div>
+                <div id="sum-time" style="font-size:16px; font-weight:bold; color:#38bdf8; margin-top:4px;">00:00</div>
+            </div>
+            <div class="summary-card">
+                <div style="font-size:12px; color:#94a3b8;">已搜集金幣</div>
+                <div id="sum-coins" style="font-size:16px; font-weight:bold; color:#fde047; margin-top:4px;">0 枚</div>
+            </div>
+            <div class="summary-card">
+                <div style="font-size:12px; color:#94a3b8;">解鎖成就</div>
+                <div id="sum-ach" style="font-size:16px; font-weight:bold; color:#c084fc; margin-top:4px;">0 / 6</div>
+            </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button id="summary-select-btn" style="flex:1; background:#38bdf8; color:#0f172a; padding:11px;">🗺️ 自由選關</button>
+            <button id="summary-home-btn" style="flex:1; background:#10b981; color:white; padding:11px;">🏠 回主選單</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 1. 累計計時器與獨立雙模式存檔系統 (簡單/困難各一個)
+    // ==========================================
+    let currentUser = localStorage.getItem('pj_last_user') || '';
+    const SAVE_PREFIX = 'pj_save_v10_';
+
+    let elapsedRunMs = 0;
+    let lastTimerTick = null;
+
+    function formatTime(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const ss = String(totalSec % 60).padStart(2, '0');
+        return `${mm}:${ss}`;
+    }
+
+    function updateTimerTick() {
+        const now = Date.now();
+        if (gameRunning && !modalOpen && lastTimerTick !== null) {
+            elapsedRunMs += (now - lastTimerTick);
+        }
+        lastTimerTick = now;
+        document.getElementById('timer-display').textContent = formatTime(elapsedRunMs);
+    }
+
+    function getSaveKey(username, mode) {
+        return `${SAVE_PREFIX}${username}_${mode}`;
+    }
+
+    function getUserSaveData(username, mode = difficulty) {
+        if (!username) return null;
+        try {
+            const raw = localStorage.getItem(getSaveKey(username, mode));
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function saveProgress(showToast = false) {
+        if (!currentUser) {
+            if (showToast) {
+                alert("你目前是訪客狀態，請先回到主選單點「登入 / 切換存檔」輸入暱稱，就可以儲存進度喔！");
+            }
+            return;
+        }
+        updateTimerTick();
+        const achMap = {};
+        Object.keys(achievements).forEach(k => {
+            achMap[k] = Boolean(achievements[k].unlocked);
+        });
+        const data = {
+            currentLevel,
+            difficulty,
+            collectedCoinsTotal,
+            spentCoins,
+            elapsedRunMs,
+            unlockedLevels: Array.from(unlockedLevels),
+            gameClearedRoute,
+            eggGoldenAura,
+            achievements: achMap,
+            updatedAt: new Date().toLocaleString()
+        };
+        localStorage.setItem(getSaveKey(currentUser, difficulty), JSON.stringify(data));
+        refreshAccountUI();
+        if (showToast) {
+            const mText = difficulty === 'hard' ? '困難' : '簡單';
+            showToastMsg(`已儲存【${mText}存檔】：${levelNames[currentLevel]}（${formatTime(elapsedRunMs)}）`);
+        }
+    }
+
+    function refreshAccountUI() {
+        const userLabel = document.getElementById('current-user-label');
+        const summaryLabel = document.getElementById('save-summary-label');
+        const continueBtn = document.getElementById('continue-game-btn');
+
+        if (!currentUser) {
+            userLabel.textContent = '訪客（未登入）';
+            summaryLabel.textContent = '';
+            continueBtn.style.display = 'none';
+            return;
+        }
+        userLabel.textContent = currentUser;
+        const save = getUserSaveData(currentUser, difficulty);
+        const modeText = difficulty === 'hard' ? '困難存檔' : '簡單存檔';
+        if (save) {
+            const lvlName = levelNames[save.currentLevel] || '第 1 關';
+            const timeStr = formatTime(save.elapsedRunMs || 0);
+            const achCount = save.achievements ? Object.values(save.achievements).filter(Boolean).length : 0;
+            summaryLabel.textContent = `（${modeText}：${lvlName}｜金幣 ${save.collectedCoinsTotal || 0}｜成就 ${achCount}｜時間 ${timeStr}）`;
+            continueBtn.textContent = `▶️ 繼續${modeText}`;
+            continueBtn.style.display = 'block';
+        } else {
+            summaryLabel.textContent = `（尚無${modeText}，開始冒險後自動儲存）`;
+            continueBtn.style.display = 'none';
+        }
+    }
+
+    function showToastMsg(text) {
+        const toast = document.getElementById('achievement-toast');
+        document.getElementById('ach-toast-title').textContent = text;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    const loginBackdrop = document.getElementById('login-backdrop');
+    document.getElementById('open-login-btn').onclick = () => {
+        document.getElementById('login-username-input').value = currentUser;
+        loginBackdrop.classList.add('open');
+    };
+    document.getElementById('login-close-x').onclick = () => loginBackdrop.classList.remove('open');
+    loginBackdrop.onclick = (e) => { if (e.target === loginBackdrop) loginBackdrop.classList.remove('open'); };
+
+    document.getElementById('confirm-login-btn').onclick = () => {
+        const name = document.getElementById('login-username-input').value.trim();
+        if (!name) { alert("請輸入玩家暱稱！"); return; }
+        currentUser = name;
+        localStorage.setItem('pj_last_user', currentUser);
+        loginBackdrop.classList.remove('open');
+        refreshAccountUI();
+        showToastMsg(`歡迎回來，${currentUser}！`);
+    };
+
+    document.getElementById('logout-btn').onclick = () => {
+        currentUser = '';
+        localStorage.removeItem('pj_last_user');
+        loginBackdrop.classList.remove('open');
+        refreshAccountUI();
+    };
+
+    // ==========================================
+    // 2. 難度模式、成就系統（即時存檔）與彩蛋
+    // ==========================================
+    let difficulty = 'easy';
+    let eggGoldenAura = false;
+
+    const diffEasyBtn = document.getElementById('diff-easy-btn');
+    const diffHardBtn = document.getElementById('diff-hard-btn');
+
+    function syncDifficultyButtons() {
+        if (difficulty === 'hard') {
+            diffHardBtn.className = 'diff-btn active-hard';
+            diffEasyBtn.className = 'diff-btn';
+        } else {
+            diffEasyBtn.className = 'diff-btn active-easy';
+            diffHardBtn.className = 'diff-btn';
+        }
+    }
+
+    diffEasyBtn.onclick = () => { difficulty = 'easy'; syncDifficultyButtons(); refreshAccountUI(); };
+    diffHardBtn.onclick = () => { difficulty = 'hard'; syncDifficultyButtons(); refreshAccountUI(); };
+
+    let achievements = {};
+    function resetAchievements() {
+        achievements = {
+            coin15:    { title: '🪙 初級尋寶者', desc: '單局已搜集金幣達到 15 枚', unlocked: false },
+            coin35:    { title: '💰 黃金大亨', desc: '單局已搜集金幣達到 35 枚', unlocked: false },
+            coin57:    { title: '💎 完美全收集', desc: '搜集前 19 關全部 57 枚金幣！', unlocked: false },
+            firstBoss: { title: '🔥 屠龍新星', desc: '擊敗第 5 關烈焰守衛', unlocked: false },
+            eggFinder: { title: '🥚 聖光彩蛋發現者', desc: '連續點擊主標題 5 次啟動黃金聖光環', unlocked: false },
+            gameClear: { title: '🏆 榮耀通關者', desc: '成功打敗最終魔王完成冒險！', unlocked: false }
+        };
+        if (eggGoldenAura) achievements.eggFinder.unlocked = true;
+    }
+    resetAchievements();
+
+    function unlockAchievement(key) {
+        if (achievements[key] && !achievements[key].unlocked) {
+            achievements[key].unlocked = true;
+            showToastMsg(achievements[key].title);
+            // 解鎖成就時立即存檔，防止進度遺失
+            if (currentUser && gameRunning) saveProgress(false);
+        }
+    }
+
+    let titleClicks = 0;
+    const secretTitleEl = document.getElementById('secret-title');
+    const eggHintEl = document.getElementById('egg-status-hint');
+
+    secretTitleEl.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (eggGoldenAura) return;
+        titleClicks++;
+        if (titleClicks >= 3 && titleClicks < 5) {
+            eggHintEl.textContent = `✨ 標題正在發光... 再點 ${5 - titleClicks} 次！`;
+        } else if (titleClicks >= 5) {
+            eggGoldenAura = true;
+            eggHintEl.textContent = "👑 已啟動【傳說黃金聖光環】（跑速微幅提升 + 金色光環）！";
+            unlockAchievement('eggFinder');
+        }
+    });
+
+    // ==========================================
+    // 3. 雙畫風繪圖系統
+    // ==========================================
+    let drawMode = 'pixel';
+    let currentTool = 'pen';
+    const grid = document.getElementById('pixel-grid');
+    const smoothCanvas = document.getElementById('smooth-canvas');
+    const sCtx = smoothCanvas.getContext('2d');
+    const colorPicker = document.getElementById('color-picker');
+    const brushSizeInput = document.getElementById('brush-size');
+
+    let isDrawing = false;
+    let pixelHistory = [];
+    let smoothHistory = [];
+
+    const colors = ['#38bdf8', '#f43f5e', '#fb923c', '#facc15', '#10b981', '#818cf8', '#f472b6', '#ffffff', '#94a3b8', '#1e293b'];
+    const paletteDiv = document.getElementById('palette');
+    colors.forEach(c => {
+        const s = document.createElement('div');
+        s.className = 'swatch';
+        s.style.backgroundColor = c;
+        s.onclick = () => { colorPicker.value = c; setTool('pen'); };
+        paletteDiv.appendChild(s);
+    });
+
+    function setTool(tool) {
+        currentTool = tool;
+        document.getElementById('pen-btn').classList.toggle('active', tool === 'pen');
+        document.getElementById('eraser-btn').classList.toggle('active', tool === 'eraser');
+        document.getElementById('eyedropper-btn').classList.toggle('active', tool === 'eyedropper');
+    }
+    document.getElementById('pen-btn').onclick = () => setTool('pen');
+    document.getElementById('eraser-btn').onclick = () => setTool('eraser');
+    document.getElementById('eyedropper-btn').onclick = () => setTool('eyedropper');
+    colorPicker.oninput = () => setTool('pen');
+
+    function saveHistory() {
+        if (drawMode === 'pixel') {
+            pixelHistory.push(Array.from(document.querySelectorAll('.pixel')).map(p => p.style.backgroundColor));
+            if (pixelHistory.length > 25) pixelHistory.shift();
+        } else {
+            smoothHistory.push(smoothCanvas.toDataURL());
+            if (smoothHistory.length > 20) smoothHistory.shift();
+        }
+    }
+
+    document.getElementById('undo-btn').onclick = () => {
+        if (drawMode === 'pixel' && pixelHistory.length > 0) {
+            const prev = pixelHistory.pop();
+            document.querySelectorAll('.pixel').forEach((p, i) => p.style.backgroundColor = prev[i]);
+        } else if (drawMode === 'smooth' && smoothHistory.length > 0) {
+            const img = new Image();
+            img.src = smoothHistory.pop();
+            img.onload = () => {
+                sCtx.globalCompositeOperation = 'source-over';
+                sCtx.clearRect(0, 0, smoothCanvas.width, smoothCanvas.height);
+                sCtx.drawImage(img, 0, 0);
+            };
+        }
+    };
+
+    function rgbToHex(rgb) {
+        if (!rgb || rgb === 'transparent') return '#38bdf8';
+        if (rgb.startsWith('#')) return rgb;
+        const res = rgb.match(/\d+/g);
+        if (!res) return '#38bdf8';
+        return "#" + res.slice(0, 3).map(x => parseInt(x).toString(16).padStart(2, '0')).join('');
+    }
+
+    const modePixelBtn = document.getElementById('mode-pixel-btn');
+    const modeSmoothBtn = document.getElementById('mode-smooth-btn');
+    modePixelBtn.onclick = () => {
+        drawMode = 'pixel';
+        modePixelBtn.classList.add('active'); modeSmoothBtn.classList.remove('active');
+        grid.style.display = 'grid'; smoothCanvas.style.display = 'none';
+        document.getElementById('preset-bar').style.display = 'flex';
+        document.getElementById('brush-size-box').style.display = 'none';
+    };
+    modeSmoothBtn.onclick = () => {
+        drawMode = 'smooth';
+        modeSmoothBtn.classList.add('active'); modePixelBtn.classList.remove('active');
+        grid.style.display = 'none'; smoothCanvas.style.display = 'block';
+        document.getElementById('preset-bar').style.display = 'none';
+        document.getElementById('brush-size-box').style.display = 'flex';
+    };
+
+    document.getElementById('clear-btn').onclick = () => {
+        saveHistory();
+        if (drawMode === 'pixel') document.querySelectorAll('.pixel').forEach(p => p.style.backgroundColor = '');
+        else sCtx.clearRect(0, 0, smoothCanvas.width, smoothCanvas.height);
+    };
+
+    function handlePixelAction(target) {
+        if (!target || !target.classList.contains('pixel')) return;
+        if (currentTool === 'eyedropper') {
+            if (target.style.backgroundColor) colorPicker.value = rgbToHex(target.style.backgroundColor);
+            setTool('pen'); isDrawing = false; return;
+        }
+        target.style.backgroundColor = (currentTool === 'eraser') ? '' : colorPicker.value;
+    }
+
+    for (let i = 0; i < 256; i++) {
+        const p = document.createElement('div');
+        p.className = 'pixel';
+        p.onmousedown = () => { if (currentTool !== 'eyedropper') saveHistory(); isDrawing = true; handlePixelAction(p); };
+        p.onmouseover = () => { if (isDrawing) handlePixelAction(p); };
+        grid.appendChild(p);
+    }
+    grid.addEventListener('touchstart', (e) => {
+        e.preventDefault(); if (currentTool !== 'eyedropper') saveHistory(); isDrawing = true;
+        handlePixelAction(document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY));
+    }, { passive: false });
+    grid.addEventListener('touchmove', (e) => {
+        e.preventDefault(); if (!isDrawing) return;
+        handlePixelAction(document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY));
+    }, { passive: false });
+
+    let lastPos = null;
+    function getSmoothPos(e) {
+        const rect = smoothCanvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: (cx - rect.left) * (smoothCanvas.width / rect.width), y: (cy - rect.top) * (smoothCanvas.height / rect.height) };
+    }
+    function handleSmoothAction(pos) {
+        if (currentTool === 'eyedropper') {
+            const px = sCtx.getImageData(Math.floor(pos.x), Math.floor(pos.y), 1, 1).data;
+            if (px[3] > 0) colorPicker.value = "#" + [px[0], px[1], px[2]].map(x => x.toString(16).padStart(2, '0')).join('');
+            setTool('pen'); isDrawing = false; return;
+        }
+        sCtx.lineCap = 'round'; sCtx.lineJoin = 'round'; sCtx.lineWidth = brushSizeInput.value;
+        sCtx.globalCompositeOperation = (currentTool === 'eraser') ? 'destination-out' : 'source-over';
+        sCtx.strokeStyle = colorPicker.value; sCtx.fillStyle = colorPicker.value;
+        sCtx.beginPath();
+        if (lastPos) { sCtx.moveTo(lastPos.x, lastPos.y); sCtx.lineTo(pos.x, pos.y); sCtx.stroke(); }
+        else { sCtx.arc(pos.x, pos.y, brushSizeInput.value / 2, 0, Math.PI * 2); sCtx.fill(); }
+        lastPos = pos;
+    }
+    smoothCanvas.addEventListener('mousedown', (e) => { if (currentTool !== 'eyedropper') saveHistory(); isDrawing = true; lastPos = null; handleSmoothAction(getSmoothPos(e)); });
+    smoothCanvas.addEventListener('mousemove', (e) => { if (isDrawing) handleSmoothAction(getSmoothPos(e)); });
+    smoothCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); if (currentTool !== 'eyedropper') saveHistory(); isDrawing = true; lastPos = null; handleSmoothAction(getSmoothPos(e)); }, { passive: false });
+    smoothCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (isDrawing) handleSmoothAction(getSmoothPos(e)); }, { passive: false });
+    window.addEventListener('mouseup', () => { isDrawing = false; lastPos = null; });
+    window.addEventListener('touchend', () => { isDrawing = false; lastPos = null; });
+
+    const presets = {
+        robot: ["0000000RR0000000","0000000GG0000000","0000GGGGGGGG0000","000GGGGGGGGGG000","000GGCCCCCCGG000","000GGCWWWWCGG000","000GGGGGGGGGG000","000000GGGG000000","000BBBBBBBBBB000","00BBBRRRRRRBBB00","0GGBBRRRRRRBBGG0","0GGBBBBBBBBBBGG0","000BBBBBBBBBB000","0000GGG00GGG0000","0000GGG00GGG0000","000KKKK00KKKK000"],
+        cat: ["000OO000000OO000","00OOOO0000OOOO00","00OOOOOOOOOOOO00","0OOOOOOOOOOOOOO0","0OOOKKOOOOOKKOO0","0OOOKKOOOOOKKOO0","0OOOOOOOOPOOOOO0","00OOOOOOOOOOOO00","0000OOOOOOOO0000","000OOOOOOOOOO000","00OOOOOOOOOOOO00","00OOOOOOOOOOOO00","000OOOOOOOOOO000","0000OO0000OO0000","0000OO0000OO0000","0000WW0000WW0000"],
+        slime: ["0000000000000000","0000000000000000","000000YYYY000000","0000YYYYYYYY0000","000YYYYYYYYYY000","00YYWWYYYYWWYY00","0YYWWKYYYYWWKYY0","0YYWWKYYYYWWKYY0","0YYYYYYYYYYYYYY0","YYYYYYPPPPYYYYYY","YYYYYYYYYYYYYYYY","YYYYYYYYYYYYYYYY","0YYYYYYYYYYYYYY0","00YYYYYYYYYYYY00","0000000000000000","0000000000000000"],
+        ghost: ["00000WWWWWW00000","000WWWWWWWWWW000","00WWWWWWWWWWWW00","00WWWKKWWWWKKW00","0WWWWKKWWWWKKWW0","0WWWWWWWWWWWWWW0","0WWWWWWPPWWWWWW0","0WWWWWWWWWWWWWW0","0WWWWWWWWWWWWWW0","0WWWWWWWWWWWWWW0","0WWWWWWWWWWWWWW0","0WWWWWWWWWWWWWW0","0WW00WWWWWW00WW0","0W0000WWWW0000W0","0000000WW0000000","0000000000000000"]
+    };
+    const colorMap = { R: '#f43f5e', B: '#38bdf8', C: '#2dd4bf', Y: '#facc15', G: '#94a3b8', W: '#ffffff', K: '#1e293b', O: '#fb923c', P: '#f472b6' };
+    function loadPreset(name) {
+        saveHistory();
+        const data = presets[name].join('');
+        document.querySelectorAll('.pixel').forEach((p, i) => p.style.backgroundColor = colorMap[data[i]] || '');
+    }
+    loadPreset('robot');
+
+    // ==========================================
+    // 4. 22 個關卡地圖（已修復第 15 關少一行的錯誤）
+    // ==========================================
+    const levelNames = [
+        "第 1 關：星光草原", "第 2 關：彈簧高塔", "第 3 關：浮空移動島", "第 4 關：烈焰噴火道",
+        "🔥 第 5 關：【魔王】烈焰守衛", "第 6 關：雙重浮島陣", "第 7 關：尖刺峽谷", "第 8 關：高空彈簧接力",
+        "第 9 關：煉獄火海", "💀 第 10 關：【魔王】暗影領主", "第 11 關：飛蝠峽谷", "第 12 關：法師軍團",
+        "第 13 關：浮動火網", "第 14 關：魔王城外圍", "⚡ 第 15 關：【魔王】雷霆炎魔",
+        "第 16 關：熔岩斷橋", "第 17 關：火球走廊", "第 18 關：深淵浮台", "第 19 關：終戰前夕",
+        "👑 第 20 關：【最終大魔王】混沌魔皇",
+        "🌀 隱藏第 21 關：煉獄火焰迷宮", "🌟 隱藏第 22 關：【真．結局】創世混沌神"
+    ];
+
+    const levels = [
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","00000000000C00000000000F0","0000000000110000000111111","00000C0000000000C00000000","0000110000000001100000000","0000000000000000000000000","0000000300000000300030000","1111111111000011111111111","1111111111666611111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","00000000000000000C0001111","0000000000000000110000000","00000000000C00W0000000000","0000000000110000000000000","0000000000000000000000000","0000000000000000000000000","000000000000000000C000000","0000040000000000222030000","1111111000000011111111111","1111111666666611111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","0000000000000C0000C000000","000000000000M00W000000000","000000C000000000H00000000","00000M0000000000000000000","0000000000000000000000000","0000000000000000000000000","1110000000000000000000000","1116666666666666666666666"],
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","00000000000000000C0000000","00000000000C0000110000000","000000C000110000000000000","0000011000000000000000000","0000000000000000000000000","000050000500005000050T000","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","000000000000C000000000000","000000C00011111000C000000","0000011100000000011100000","0000000000000000000000000","0000000000000007000000000","0040000000000000000000400","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000011111","00000000000000C0000000000","0000000000000M0000W000000","000000C000000000000000000","00000M0000000000000000000","0000000000000000000000000","000C000000000000000000000","0000222222222222222222000","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","0000000000000C00011000000","0000000C00001100000000000","0000001100000000W00000000","000C000000000000000000000","0000222222222222222220000","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","0000000000000000C00000000","0000000000000001100000000","0000000000C00W00000000000","0000000000400000000000000","0000000001110000000000000","0000C00000000000000000000","0000000000000000000000000","0004000000000000000000000","1111100000000000000000000","1111166666666666666666666"],
+        ["0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","00000000000000000C0000000","0000000000000000110000000","00000000000C0000000000000","0000000000110000000000000","000000C000000000H00000000","0000011000000000000000000","0000000000000000000000000","000000005000050000500T000","1111000111000111000111000","1111666111666111666111666"],
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","000000000000C000000000000","0000000001111111000000000","00000C0000000000000C00000","0000111000000000001110000","0000000000000000000000000","0000000000000008000000000","0040000000000000000000400","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","00000000000000000C0000000","0000000000000C001100W0000","000000000C001100000000000","0000011011000000000000000","0000000000000W00000000000","0000000000000000000000000","0000000000000000000000000","1111000000000000000000000","1111666666666666666666666"],
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","000000000C000000C00000000","0000000011000001100000000","0000000000000000000000000","000000000000C000000000000","0000000000011000000000000","00003000T00003000T0003000","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000011111","00000000000000C0000000000","0000000000000M00000W00000","000000C000000000000000000","0000011000000000000000000","0000000000000000000000000","000C000000000000000000000","000000050005000500050T000","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","0000000000000000C00000000","000000000000C001100000000","00000000C0011000000000000","000000011000000W000000000","0000000000000000000000000","0000000000000000000000000","0002220030005000T00222000","1111111111111111111111111","1111111111111111111111111"],
+        // 修正：第 15 關（index 14）補齊為 13 行，確保地面與魔王高度正常
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","000000C00000000000C000000","0000011100000000001110000","000000000000C000000000000","0000000000111110000000000","0000000000000000000000000","0000000000000009000000000","0040000000000000000000400","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","0000000000000000C00000000","0000000000000001100000000","0000000000C00W00000000000","000000000M000000000000000","0000C00000000000000000000","0001100000000000000000000","1110000000000000000000000","1116666666666666666666666"],
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","000000000000000C000000000","0000000000000011000000000","00000000C0000000000000000","000000011000000H000000000","000C000000000000000000000","00000000H000000000T000000","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000011111","000000000000000C000000000","00000000000000M0000W00000","000000000C000000000000000","00000000M0000000000000000","0000C00000000000000000000","000M000000000000000000000","0000000000000000000000000","1110000000000000000000000","1116666666666666666666666"],
+        ["0000000000000000000000000","0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","0000000000000000C00000000","0000000000000001100000000","000000000C000000000000000","000000001100000H000000000","0000C00000000000000000000","0001100000000000000000000","000000050000300005000T000","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","000000C00000000000C000000","000001100000C000001100000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000009000000000","0040000000000000000000400","1111111111111111111111111","1111111111111111111111111"],
+        ["0000000000000000000000000","00000000000000000000000F0","0000000000000000000001111","000000000000C000000000000","1111111111111110000000000","00000000000000000000C0000","00000000H0000000000111111","0000111111111111111111111","0000000000000000000000000","000000000000H000000000000","0000C0000T000000003000000","1111111111100001111111111","1111111111166661111111111"],
+        ["0000000000000000000000000","0000000000000000000000000","000000C000000000000C00000","000011000000C000000110000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","0000000000000000000000000","000000000000000X000000000","0040000000000000000000400","1111111111111111111111111","1111111111111111111111111"]
+    ];
+
+    const levelSelect = document.getElementById('level-select');
+    const levelLabel = document.getElementById('current-level-label');
+
+    let gameClearedRoute = null;
+    let unlockedLevels = new Set([0]);
+
+    function isBossLevel(idx) {
+        return [4, 9, 14, 19, 21].includes(idx);
+    }
+
+    function updateLevelSelectorUI() {
+        levelLabel.textContent = levelNames[currentLevel];
+        if (gameClearedRoute) {
+            levelLabel.style.display = 'none';
+            levelSelect.style.display = 'inline-block';
+            levelSelect.innerHTML = '';
+            levelNames.forEach((name, idx) => {
+                if (unlockedLevels.has(idx)) {
+                    const opt = document.createElement('option');
+                    opt.value = idx;
+                    opt.textContent = name;
+                    levelSelect.appendChild(opt);
+                }
+            });
+            levelSelect.value = currentLevel;
+        } else {
+            levelLabel.style.display = 'inline-block';
+            levelSelect.style.display = 'none';
+        }
+    }
+
+    // ==========================================
+    // 5. 遊戲核心引擎
+    // ==========================================
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const tileSize = 40;
+
+    let playerSprite = null;
+    let currentLevel = 0;
+    let gameRunning = false;
+    let modalOpen = false;
+    let animId = null;
+    let frameCount = 0;
+
+    let spentCoins = 0;
+    let collectedCoinsTotal = 0;
+    let levelStartCollected = 0;
+    let levelStartSpent = 0;
+    let keys = {};
+
+    let levelSkill = null;
+    let shieldUsed = false;
+    let shieldTimer = 0;
+    let shootCooldown = 0;
+    let dashTimer = 0;
+    let dashCooldown = 0;
+
+    let player = {
+        x: 50, y: 300, w: 34, h: 34,
+        vx: 0, vy: 0,
+        grounded: false, facing: 1,
+        hp: 1, jumpCount: 0, maxJumps: 2,
+        invuln: 0
+    };
+
+    let enemies = [];
+    let enemyProjectiles = [];
+    let playerArrows = [];
+    let fireTraps = [];
+    let patrolFireballs = [];
+    let coins = [];
+    let movingPlatforms = [];
+    let dynamicFlags = [];
+    let boss = null;
+    let bossFireballs = [];
+    let particles = [];
+
+    function getAvailableCoins() {
+        return Math.max(0, collectedCoinsTotal - spentCoins);
+    }
+
+    function updateHud() {
+        const available = getAvailableCoins();
+        document.getElementById('hp-count').textContent = player.hp;
+        document.getElementById('coin-status').textContent = `${spentCoins} / ${collectedCoinsTotal}`;
+        document.getElementById('shop-coin-ratio').textContent = `${spentCoins} / ${collectedCoinsTotal}`;
+        document.getElementById('shop-available').textContent = available;
+
+        const skillBadge = document.getElementById('active-skill-badge');
+        const dashBtn = document.getElementById('btn-dash');
+        const shootBtn = document.getElementById('btn-shoot');
+        const shieldBtn = document.getElementById('btn-shield');
+
+        if (levelSkill) {
+            skillBadge.style.display = 'inline-block';
+            const mapName = {
+                speed: '⚡ 移速提升',
+                jump: '🦘 跳躍提升',
+                heart: '❤️ 額外愛心 +1',
+                dash: dashCooldown > 0 ? `💨 衝刺 CD ${(dashCooldown / 60).toFixed(1)}s` : '💨 衝刺 (按 Shift)',
+                bow: shootCooldown > 0 ? `🏹 弓箭 CD ${(shootCooldown / 60).toFixed(1)}s` : '🏹 弓箭 (按 F)',
+                shield: shieldTimer > 0 ? `🛡️ 護盾剩 ${Math.ceil(shieldTimer / 60)} 秒` : (shieldUsed ? '🛡️ 護盾已用完' : '🛡️ 護盾 (按 E)')
+            };
+            skillBadge.textContent = mapName[levelSkill];
+        } else {
+            skillBadge.style.display = 'none';
+        }
+        dashBtn.style.display = (levelSkill === 'dash') ? 'flex' : 'none';
+        shootBtn.style.display = (levelSkill === 'bow') ? 'flex' : 'none';
+        shieldBtn.style.display = (levelSkill === 'shield' && !shieldUsed) ? 'flex' : 'none';
+
+        const modeBadge = document.getElementById('mode-badge');
+        const shopBtn = document.getElementById('open-shop-btn');
+        if (difficulty === 'hard') {
+            modeBadge.textContent = '🔴 困難模式';
+            modeBadge.style.color = '#f87171';
+            shopBtn.style.display = 'none';
+        } else {
+            modeBadge.textContent = '🟢 簡單模式';
+            modeBadge.style.color = '#34d399';
+            shopBtn.style.display = 'inline-block';
+        }
+
+        const alreadyBought = Boolean(levelSkill);
+        const isBoss = isBossLevel(currentLevel);
+
+        const noteEl = document.getElementById('shop-limit-note');
+        noteEl.textContent = alreadyBought
+            ? '✅ 本關已購買 1 種技能，下一關重置；若此關死亡會退還金幣！'
+            : '⚠️ 每關只能購買 1 種技能，僅限本關生效；若此關失敗會退還金幣！';
+
+        document.getElementById('buy-speed-btn').disabled = alreadyBought || available < 3;
+        document.getElementById('buy-jump-btn').disabled = alreadyBought || available < 3;
+        document.getElementById('buy-dash-btn').disabled = alreadyBought || available < 3;
+        document.getElementById('buy-heart-btn').disabled = alreadyBought || available < 4;
+        document.getElementById('buy-bow-btn').disabled = alreadyBought || available < 4;
+
+        const shieldBuyBtn = document.getElementById('buy-shield-btn');
+        if (!isBoss) {
+            shieldBuyBtn.textContent = '僅 Boss 關';
+            shieldBuyBtn.disabled = true;
+        } else {
+            shieldBuyBtn.textContent = '5 🪙 購買';
+            shieldBuyBtn.disabled = alreadyBought || available < 5;
+        }
+    }
+
+    function buyLevelSkill(skill, cost) {
+        if (difficulty === 'hard' || levelSkill || getAvailableCoins() < cost) return;
+        if (skill === 'shield' && !isBossLevel(currentLevel)) return;
+        spentCoins += cost;
+        levelSkill = skill;
+        if (skill === 'heart') player.hp += 1;
+        shieldUsed = false;
+        shieldTimer = 0;
+        spawnParticles(player.x + 17, player.y + 17, '#facc15', 16);
+        updateHud();
+        setShopOpen(false);
+    }
+
+    document.getElementById('buy-speed-btn').addEventListener('click', () => buyLevelSkill('speed', 3));
+    document.getElementById('buy-jump-btn').addEventListener('click', () => buyLevelSkill('jump', 3));
+    document.getElementById('buy-dash-btn').addEventListener('click', () => buyLevelSkill('dash', 3));
+    document.getElementById('buy-heart-btn').addEventListener('click', () => buyLevelSkill('heart', 4));
+    document.getElementById('buy-bow-btn').addEventListener('click', () => buyLevelSkill('bow', 4));
+    document.getElementById('buy-shield-btn').addEventListener('click', () => buyLevelSkill('shield', 5));
+
+    const shopBackdrop = document.getElementById('shop-backdrop');
+    const achBackdrop = document.getElementById('ach-backdrop');
+    const summaryBackdrop = document.getElementById('summary-backdrop');
+
+    function setShopOpen(open) {
+        if (difficulty === 'hard' && open) return;
+        modalOpen = open;
+        lastTimerTick = Date.now();
+        shopBackdrop.classList.toggle('open', open);
+        keys = {};
+        updateHud();
+    }
+    function setAchOpen(open) {
+        modalOpen = open;
+        lastTimerTick = Date.now();
+        achBackdrop.classList.toggle('open', open);
+        keys = {};
+        if (open) {
+            const list = document.getElementById('ach-list');
+            list.innerHTML = '';
+            Object.values(achievements).forEach(a => {
+                list.innerHTML += `
+                    <div class="shop-item" style="opacity:${a.unlocked ? 1 : 0.5}; border-color:${a.unlocked ? '#facc15' : '#334155'};">
+                        <div>
+                            <div style="font-weight:bold; color:${a.unlocked ? '#fde047' : '#94a3b8'};">${a.unlocked ? '✅' : '🔒'} ${a.title}</div>
+                            <div style="font-size:12px; color:#cbd5e1;">${a.desc}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('ach-scroll-area').scrollTop = 0;
+        }
+    }
+
+    document.getElementById('open-shop-btn').onclick = () => setShopOpen(true);
+    document.getElementById('shop-close-x').onclick = () => setShopOpen(false);
+    document.getElementById('shop-close-btn').onclick = () => setShopOpen(false);
+    shopBackdrop.onclick = (e) => { if (e.target === shopBackdrop) setShopOpen(false); };
+
+    document.getElementById('open-ach-btn').onclick = () => setAchOpen(true);
+    document.getElementById('ach-close-x').onclick = () => setAchOpen(false);
+    document.getElementById('ach-close-btn').onclick = () => setAchOpen(false);
+    achBackdrop.onclick = (e) => { if (e.target === achBackdrop) setAchOpen(false); };
+
+    document.getElementById('manual-save-btn').onclick = () => saveProgress(true);
+
+    function triggerJump() {
+        if (modalOpen) return;
+        if (player.grounded || player.jumpCount < player.maxJumps) {
+            const boost = (levelSkill === 'jump') ? -2.8 : 0;
+            player.vy = (player.jumpCount === 0 ? -12.8 : -11.8) + boost;
+            spawnParticles(player.x + 17, player.y + 34, player.jumpCount === 0 ? '#ffffff' : '#38bdf8', 8);
+            player.grounded = false;
+            player.jumpCount++;
+        }
+    }
+
+    function triggerDash() {
+        if (modalOpen || levelSkill !== 'dash' || dashCooldown > 0 || dashTimer > 0) return;
+        dashTimer = 14;
+        dashCooldown = 75;
+        player.invuln = Math.max(player.invuln, 24);
+        spawnParticles(player.x + 17, player.y + 17, '#22d3ee', 14);
+        updateHud();
+    }
+
+    function triggerShoot() {
+        if (modalOpen || levelSkill !== 'bow' || shootCooldown > 0) return;
+        shootCooldown = 48;
+        playerArrows.push({
+            x: player.x + (player.facing > 0 ? player.w : -14),
+            y: player.y + player.h / 2 - 3,
+            vx: player.facing * 10.5,
+            w: 22, h: 6
+        });
+        updateHud();
+    }
+
+    function triggerShield() {
+        if (modalOpen || levelSkill !== 'shield' || shieldUsed || shieldTimer > 0) return;
+        shieldUsed = true;
+        shieldTimer = 600;
+        spawnParticles(player.x + 17, player.y + 17, '#10b981', 20);
+        updateHud();
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+        if (e.code === 'Escape' && modalOpen) { setShopOpen(false); setAchOpen(false); return; }
+        if (e.code === 'KeyB' && gameRunning && difficulty === 'easy') { setShopOpen(!shopBackdrop.classList.contains('open')); return; }
+        if (modalOpen) return;
+
+        if ((e.code === 'Space' || e.code === 'ArrowUp') && !keys[e.code] && gameRunning) triggerJump();
+        if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && gameRunning) triggerDash();
+        if (e.code === 'KeyF' && gameRunning) triggerShoot();
+        if (e.code === 'KeyE' && gameRunning) triggerShield();
+        keys[e.code] = true;
+    });
+    window.addEventListener('keyup', (e) => keys[e.code] = false);
+    window.addEventListener('blur', () => keys = {});
+
+    function bindTouch(id, code, action = null) {
+        const btn = document.getElementById(id);
+        btn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (modalOpen) return;
+            if (gameRunning) {
+                if (action === 'jump') triggerJump();
+                if (action === 'dash') triggerDash();
+                if (action === 'shoot') triggerShoot();
+                if (action === 'shield') triggerShield();
+            }
+            if (code) keys[code] = true;
+            btn.classList.add('pressed');
+        }, { passive: false });
+        btn.addEventListener('touchend', (e) => { e.preventDefault(); if (code) keys[code] = false; btn.classList.remove('pressed'); }, { passive: false });
+        btn.addEventListener('touchcancel', () => { if (code) keys[code] = false; btn.classList.remove('pressed'); });
+    }
+    bindTouch('btn-left', 'ArrowLeft');
+    bindTouch('btn-right', 'ArrowRight');
+    bindTouch('btn-jump', 'Space', 'jump');
+    bindTouch('btn-dash', null, 'dash');
+    bindTouch('btn-shoot', null, 'shoot');
+    bindTouch('btn-shield', null, 'shield');
+
+    function createPlayerSprite() {
+        const temp = document.createElement('canvas');
+        if (drawMode === 'pixel') {
+            temp.width = 16; temp.height = 16;
+            const tCtx = temp.getContext('2d');
+            let has = false;
+            document.querySelectorAll('.pixel').forEach((p, i) => {
+                if (p.style.backgroundColor) {
+                    has = true; tCtx.fillStyle = p.style.backgroundColor;
+                    tCtx.fillRect(i % 16, Math.floor(i / 16), 1, 1);
+                }
+            });
+            if (!has) { tCtx.fillStyle = '#38bdf8'; tCtx.fillRect(2, 2, 12, 12); }
+        } else {
+            temp.width = 320; temp.height = 320;
+            temp.getContext('2d').drawImage(smoothCanvas, 0, 0);
+        }
+        return temp;
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x, y,
+                vx: (Math.random() - 0.5) * 8,
+                vy: (Math.random() - 0.5) * 8 - 2,
+                life: 20 + Math.random() * 12,
+                color, size: 4 + Math.random() * 4
+            });
+        }
+    }
+
+    function loadLevel(lvlIndex, isRetry = false, preserveHardHp = false) {
+        currentLevel = lvlIndex;
+        unlockedLevels.add(lvlIndex);
+        updateLevelSelectorUI();
+
+        levelSkill = null;
+        shieldUsed = false;
+        shieldTimer = 0;
+        shootCooldown = 0;
+        dashTimer = 0;
+        dashCooldown = 0;
+
+        if (isRetry) {
+            collectedCoinsTotal = levelStartCollected;
+            spentCoins = levelStartSpent;
+        } else {
+            levelStartCollected = collectedCoinsTotal;
+            levelStartSpent = spentCoins;
+        }
+
+        player.x = 40;
+        player.y = (lvlIndex === 20) ? 380 : 320;
+        player.vx = 0; player.vy = 0;
+        player.grounded = false; player.jumpCount = 0;
+        player.maxJumps = 2; player.invuln = 40;
+
+        if (difficulty === 'easy') player.hp = 1;
+        else if (!preserveHardHp) player.hp = 10;
+
+        enemies = []; enemyProjectiles = []; playerArrows = [];
+        fireTraps = []; patrolFireballs = []; coins = [];
+        movingPlatforms = []; dynamicFlags = []; bossFireballs = [];
+        particles = []; boss = null;
+
+        document.getElementById('status-msg').textContent = "方向鍵移動 / 空白鍵跳躍 / Shift衝刺 / F射箭 / E開盾";
+        const hpBox = document.getElementById('boss-hp-box');
+        hpBox.style.display = 'none';
+
+        if (lvlIndex === 20 || lvlIndex === 21) canvas.style.background = 'linear-gradient(180deg, #1e1b4b 0%, #4c1d95 100%)';
+        else if (isBossLevel(lvlIndex)) canvas.style.background = 'linear-gradient(180deg, #2b0909 0%, #5c1313 100%)';
+        else if (lvlIndex >= 15) canvas.style.background = 'linear-gradient(180deg, #18181b 0%, #3f3f46 100%)';
+        else if (lvlIndex >= 10) canvas.style.background = 'linear-gradient(180deg, #0f172a 0%, #334155 100%)';
+        else if (lvlIndex >= 5) canvas.style.background = 'linear-gradient(180deg, #ea580c 0%, #f43f5e 100%)';
+        else canvas.style.background = 'linear-gradient(180deg, #0284c7 0%, #7dd3fc 100%)';
+
+        const map = levels[currentLevel];
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                const tile = map[r][c];
+                if (tile === '3') {
+                    enemies.push({ kind: 'goblin', x: c * tileSize, y: r * tileSize + 4, w: 34, h: 36, dir: -1, hp: 1 });
+                } else if (tile === 'W') {
+                    enemies.push({ kind: 'bat', x: c * tileSize, y: r * tileSize, baseY: r * tileSize, w: 36, h: 28, dir: -1, hp: 1, phase: c });
+                } else if (tile === 'T') {
+                    enemies.push({ kind: 'mage', x: c * tileSize, y: r * tileSize + 2, w: 34, h: 38, dir: -1, hp: 2, fireTimer: 70 });
+                } else if (tile === '5') {
+                    fireTraps.push({ x: c * tileSize + 8, baseY: (r + 1) * tileSize, w: 24, timer: (c * 28) % 140 });
+                } else if (tile === 'H') {
+                    patrolFireballs.push({ x: c * tileSize + 20, y: r * tileSize + 20, r: 9, minX: Math.max(60, (c - 3) * tileSize), maxX: Math.min(920, (c + 3) * tileSize), vx: 3.1 });
+                } else if (tile === 'C') {
+                    coins.push({ x: c * tileSize + 10, y: r * tileSize + 10, w: 20, h: 20, collected: false });
+                } else if (tile === 'M') {
+                    movingPlatforms.push({ x: c * tileSize, y: r * tileSize, w: 92, h: 18, minX: Math.max(40, (c - 3) * tileSize), maxX: Math.min(860, (c + 3) * tileSize), vx: 2.4 });
+                } else if (tile === '7') {
+                    boss = { type: 1, name: '🔥 烈焰守衛', x: 520, y: r * tileSize - 25, w: 65, h: 65, hp: 6, speed: 3.8, dir: -1, vy: 0, invuln: 0, grounded: true };
+                } else if (tile === '8') {
+                    boss = { type: 2, name: '💀 暗影領主', x: 520, y: r * tileSize - 35, w: 75, h: 75, hp: 9, speed: 4.3, dir: -1, vy: 0, jumpTimer: 0, invuln: 0, grounded: true };
+                } else if (tile === '9') {
+                    boss = { type: 3, name: currentLevel === 14 ? '⚡ 雷霆炎魔' : '👑 混沌魔皇', x: 520, y: r * tileSize - 50, w: 90, h: 90, hp: 14, speed: 4.1, dir: -1, vy: 0, jumpTimer: 0, fireTimer: 0, charging: 0, invuln: 0, grounded: true };
+                } else if (tile === 'X') {
+                    boss = { type: 4, name: '🌟 真．創世混沌神', x: 520, y: r * tileSize - 55, w: 95, h: 95, hp: 18, speed: 4.6, dir: -1, vy: 0, jumpTimer: 0, fireTimer: 0, charging: 0, invuln: 0, grounded: true };
+                }
+            }
+        }
+
+        if (boss) {
+            hpBox.style.display = 'flex';
+            document.getElementById('boss-name').textContent = boss.name;
+            document.getElementById('boss-hp').textContent = boss.hp;
+        }
+        updateHud();
+        if (currentUser && !isRetry) saveProgress(false);
+    }
+
+    function checkCollide(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function openFinalSummary(isSecret) {
+        const achDone = Object.values(achievements).filter(a => a.unlocked).length;
+        document.getElementById('summary-title').textContent = isSecret ? '🌟 完美真結局結算' : '🏆 榮耀通關結算';
+        document.getElementById('summary-subtitle').textContent = isSecret ? '你征服了隱藏迷宮與真．創世混沌神！' : '恭喜擊敗混沌魔皇，已解鎖自由選關！';
+        document.getElementById('sum-mode').textContent = difficulty === 'hard' ? '🔴 硬派困難模式' : '🟢 簡單冒險模式';
+        document.getElementById('sum-time').textContent = formatTime(elapsedRunMs);
+        document.getElementById('sum-coins').textContent = `${collectedCoinsTotal} 枚`;
+        document.getElementById('sum-ach').textContent = `${achDone} / ${Object.keys(achievements).length}`;
+        summaryBackdrop.classList.add('open');
+    }
+
+    document.getElementById('summary-select-btn').onclick = () => {
+        summaryBackdrop.classList.remove('open');
+        lastTimerTick = Date.now();
+        gameRunning = true;
+        update();
+    };
+    document.getElementById('summary-home-btn').onclick = () => {
+        summaryBackdrop.classList.remove('open');
+        document.getElementById('page-game').classList.remove('active');
+        document.getElementById('page-editor').classList.add('active');
+        syncDifficultyButtons();
+        refreshAccountUI();
+    };
+
+    function goNextLevel() {
+        if (currentLevel === 18 && collectedCoinsTotal >= 57) {
+            alert("🌀 隱藏傳送門已開啟！即將進入【隱藏第 21 關：煉獄火焰迷宮】！");
+            loadLevel(20, false, true);
+            return;
+        }
+        if (currentLevel === 19) {
+            unlockAchievement('gameClear');
+            gameClearedRoute = 'normal';
+            unlockedLevels = new Set();
+            for (let i = 0; i <= 19; i++) unlockedLevels.add(i);
+            updateLevelSelectorUI();
+            if (currentUser) saveProgress(false);
+            gameRunning = false;
+            draw();
+            openFinalSummary(false);
+            return;
+        }
+        if (currentLevel === 21) {
+            unlockAchievement('gameClear');
+            gameClearedRoute = 'secret';
+            unlockedLevels = new Set();
+            for (let i = 0; i <= 18; i++) unlockedLevels.add(i);
+            unlockedLevels.add(20); unlockedLevels.add(21);
+            updateLevelSelectorUI();
+            if (currentUser) saveProgress(false);
+            gameRunning = false;
+            draw();
+            openFinalSummary(true);
+            return;
+        }
+        if (currentLevel + 1 < levels.length) loadLevel(currentLevel + 1, false, true);
+    }
+
+    function takeDamage(instantKill = false) {
+        if (!instantKill && (player.invuln > 0 || shieldTimer > 0 || dashTimer > 0)) return;
+        if (difficulty === 'hard') {
+            player.hp--;
+            updateHud();
+            if (player.hp <= 0) {
+                spawnParticles(player.x + 17, player.y + 17, '#ef4444', 30);
+                alert("💀 硬派困難模式挑戰失敗！10 顆生命已耗盡，將從第 1 關重新開始！");
+                spentCoins = 0; collectedCoinsTotal = 0; elapsedRunMs = 0;
+                resetAchievements();
+                loadLevel(0, false, false);
+                return;
+            }
+            if (instantKill) loadLevel(currentLevel, true, true);
+            else { player.invuln = 65; player.vy = -10; spawnParticles(player.x + 17, player.y + 17, '#facc15', 16); }
+            return;
+        }
+        if (!instantKill && player.hp > 1) {
+            player.hp--; player.invuln = 65; player.vy = -10; updateHud(); return;
+        }
+        spawnParticles(player.x + 17, player.y + 17, '#f43f5e', 22);
+        loadLevel(currentLevel, true, false);
+    }
+
+    function update() {
+        if (!gameRunning) return;
+        updateTimerTick();
+        if (modalOpen) { draw(); animId = requestAnimationFrame(update); return; }
+
+        frameCount++;
+        if (player.invuln > 0) player.invuln--;
+        if (shootCooldown > 0) { shootCooldown--; if (shootCooldown % 6 === 0 || shootCooldown === 0) updateHud(); }
+        if (dashCooldown > 0) { dashCooldown--; if (dashCooldown % 6 === 0 || dashCooldown === 0) updateHud(); }
+        if (dashTimer > 0) dashTimer--;
+        if (shieldTimer > 0) {
+            shieldTimer--;
+            if (shieldTimer % 30 === 0 || shieldTimer === 0) updateHud();
+        }
+
+        let moveSpeed = eggGoldenAura ? 5.35 : 5.0;
+        if (levelSkill === 'speed') moveSpeed *= 1.45;
+
+        if (dashTimer > 0) {
+            player.vx = player.facing * 14.5;
+            player.vy = 0;
+            spawnParticles(player.x + 17, player.y + 17, '#22d3ee', 2);
+        } else {
+            if (keys['ArrowLeft']) { player.vx = -moveSpeed; player.facing = -1; }
+            else if (keys['ArrowRight']) { player.vx = moveSpeed; player.facing = 1; }
+            else { player.vx = 0; }
+            player.vy += 0.65;
+            if (player.vy > 16) player.vy = 16;
+        }
+
+        player.x += player.vx;
+        if (player.x < 0) player.x = 0;
+        if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
+
+        const map = levels[currentLevel];
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                if (map[r][c] === '1') {
+                    let block = { x: c * tileSize, y: r * tileSize, w: tileSize, h: tileSize };
+                    if (checkCollide(player, block)) {
+                        if (player.vx > 0) player.x = block.x - player.w;
+                        if (player.vx < 0) player.x = block.x + block.w;
+                    }
+                }
+            }
+        }
+
+        player.y += player.vy;
+        if (player.y < 0) { player.y = 0; player.vy = 0; }
+        player.grounded = false;
+
+        for (let mp of movingPlatforms) {
+            mp.x += mp.vx;
+            if (mp.x <= mp.minX || mp.x >= mp.maxX) mp.vx *= -1;
+            if (player.vy >= 0 && player.x + player.w > mp.x + 4 && player.x < mp.x + mp.w - 4 &&
+                player.y + player.h >= mp.y && player.y + player.h - player.vy <= mp.y + 12) {
+                player.y = mp.y - player.h; player.vy = 0; player.grounded = true; player.jumpCount = 0;
+                player.x += mp.vx;
+            }
+        }
+
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                let cell = map[r][c];
+                let block = { x: c * tileSize, y: r * tileSize, w: tileSize, h: tileSize };
+                if (cell === '1' && checkCollide(player, block)) {
+                    if (player.vy > 0) { player.y = block.y - player.h; player.vy = 0; player.grounded = true; player.jumpCount = 0; }
+                    else if (player.vy < 0) { player.y = block.y + block.h; player.vy = 0; }
+                } else if (cell === '4' && checkCollide(player, { x: block.x + 2, y: block.y + 14, w: 36, h: 26 })) {
+                    player.y = block.y + 14 - player.h; player.vy = -18.5; player.grounded = false; player.jumpCount = 1;
+                    player.invuln = Math.max(player.invuln, 20); spawnParticles(block.x + 20, block.y + 20, '#facc15', 14);
+                } else if (cell === '2' && checkCollide(player, { x: block.x + 10, y: block.y + 18, w: 20, h: 22 })) {
+                    takeDamage(true); animId = requestAnimationFrame(update); return;
+                } else if (cell === '6' && checkCollide(player, { x: block.x, y: block.y + 14, w: tileSize, h: 26 })) {
+                    takeDamage(true); animId = requestAnimationFrame(update); return;
+                } else if (cell === 'F' && checkCollide(player, block)) {
+                    spawnParticles(block.x + 20, block.y + 20, '#10b981', 25);
+                    goNextLevel(); animId = requestAnimationFrame(update); return;
+                }
+            }
+        }
+
+        for (let df of dynamicFlags) {
+            if (checkCollide(player, df)) {
+                spawnParticles(df.x + 20, df.y + 20, '#10b981', 30);
+                goNextLevel(); animId = requestAnimationFrame(update); return;
+            }
+        }
+
+        if (player.y > canvas.height) { takeDamage(true); animId = requestAnimationFrame(update); return; }
+
+        for (let coin of coins) {
+            if (!coin.collected && checkCollide(player, { x: coin.x - 6, y: coin.y - 6, w: coin.w + 12, h: coin.h + 12 })) {
+                coin.collected = true; collectedCoinsTotal++;
+                if (collectedCoinsTotal >= 15) unlockAchievement('coin15');
+                if (collectedCoinsTotal >= 35) unlockAchievement('coin35');
+                if (collectedCoinsTotal >= 57) unlockAchievement('coin57');
+                updateHud(); spawnParticles(coin.x + 10, coin.y + 10, '#facc15', 10);
+            }
+        }
+
+        for (let ft of fireTraps) {
+            ft.timer = (ft.timer + 1) % 140; ft.active = ft.timer < 68;
+            if (ft.active && checkCollide(player, { x: ft.x + 4, y: ft.baseY - 95, w: ft.w - 8, h: 95 })) {
+                takeDamage(false); animId = requestAnimationFrame(update); return;
+            }
+        }
+
+        for (let pf of patrolFireballs) {
+            pf.x += pf.vx;
+            if (pf.x <= pf.minX || pf.x >= pf.maxX) pf.vx *= -1;
+            if (checkCollide(player, { x: pf.x - pf.r + 3, y: pf.y - pf.r + 3, w: pf.r * 2 - 6, h: pf.r * 2 - 6 })) {
+                takeDamage(false); animId = requestAnimationFrame(update); return;
+            }
+        }
+
+        for (let i = playerArrows.length - 1; i >= 0; i--) {
+            let ar = playerArrows[i];
+            ar.x += ar.vx;
+            if (ar.x < -30 || ar.x > canvas.width + 30) { playerArrows.splice(i, 1); continue; }
+            let hit = false;
+            for (let j = enemies.length - 1; j >= 0; j--) {
+                if (checkCollide(ar, enemies[j])) {
+                    enemies[j].hp--;
+                    spawnParticles(enemies[j].x + 17, enemies[j].y + 17, '#facc15', 10);
+                    if (enemies[j].hp <= 0) enemies.splice(j, 1);
+                    hit = true; break;
+                }
+            }
+            if (!hit && boss && checkCollide(ar, boss) && boss.invuln === 0) {
+                boss.hp--; boss.invuln = 16;
+                document.getElementById('boss-hp').textContent = boss.hp;
+                spawnParticles(ar.x, ar.y, '#facc15', 12);
+                hit = true;
+                if (boss.hp <= 0) handleBossDefeated();
+            }
+            if (hit) playerArrows.splice(i, 1);
+        }
+
+        for (let i = enemies.length - 1; i >= 0; i--) {
+            let e = enemies[i];
+            if (e.kind === 'goblin') {
+                e.x += e.dir * 2.5;
+                if (e.x < 10 || e.x > canvas.width - 44) e.dir *= -1;
+                let checkCol = Math.floor((e.dir > 0 ? e.x + e.w : e.x) / tileSize);
+                let checkRow = Math.floor((e.y + 14) / tileSize);
+                if (map[checkRow] && map[checkRow][checkCol] === '1') e.dir *= -1;
+            } else if (e.kind === 'bat') {
+                e.x += e.dir * 2.1;
+                if (e.x < 30 || e.x > canvas.width - 60) e.dir *= -1;
+                e.y = e.baseY + Math.sin(frameCount * 0.08 + e.phase) * 28;
+            } else if (e.kind === 'mage') {
+                const dx = player.x - e.x;
+                e.dir = dx >= 0 ? 1 : -1;
+                if (Math.abs(dx) > 150) e.x += e.dir * 1.1;
+                e.x = Math.max(10, Math.min(canvas.width - 44, e.x));
+                e.fireTimer--;
+                if (e.fireTimer <= 0) {
+                    e.fireTimer = 115;
+                    enemyProjectiles.push({
+                        x: e.x + e.w / 2, y: e.y + 14,
+                        vx: e.dir * 4.2, vy: 0, r: 7
+                    });
+                }
+            }
+
+            if (checkCollide(player, e)) {
+                if (player.vy > 0.5 && player.y + player.h - player.vy <= e.y + 20) {
+                    spawnParticles(e.x + 17, e.y + 17, '#a855f7', 15);
+                    enemies.splice(i, 1);
+                    player.vy = -10.5; player.jumpCount = 1; player.invuln = 15;
+                } else {
+                    takeDamage(false); animId = requestAnimationFrame(update); return;
+                }
+            }
+        }
+
+        for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+            let ep = enemyProjectiles[i];
+            ep.x += ep.vx;
+            if (ep.x < -20 || ep.x > canvas.width + 20) { enemyProjectiles.splice(i, 1); continue; }
+            if (checkCollide(player, { x: ep.x - ep.r, y: ep.y - ep.r, w: ep.r * 2, h: ep.r * 2 })) {
+                enemyProjectiles.splice(i, 1);
+                takeDamage(false); animId = requestAnimationFrame(update); return;
+            }
+        }
+
+        if (boss) {
+            if (boss.invuln > 0) boss.invuln--;
+            if (boss.charging > 0) {
+                boss.charging--;
+                if (boss.charging === 0) {
+                    let dirToPlayer = (player.x + player.w / 2) < (boss.x + boss.w / 2) ? -1 : 1;
+                    bossFireballs.push({ x: boss.x + boss.w / 2 + dirToPlayer * 35, y: boss.y + boss.h - 24, vx: dirToPlayer * (boss.type === 4 ? 6.5 : 5.4), vy: 0, r: 10 });
+                    if (boss.type === 4) bossFireballs.push({ x: boss.x + boss.w / 2 + dirToPlayer * 35, y: boss.y + 25, vx: dirToPlayer * 5.2, vy: -2.2, r: 9 });
+                }
+            } else {
+                boss.x += boss.dir * boss.speed;
+                if (boss.x < 180 || boss.x > canvas.width - boss.w - 180) boss.dir *= -1;
+            }
+            if (boss.type >= 2 && boss.charging === 0) {
+                boss.jumpTimer++;
+                if (boss.jumpTimer > (boss.type === 4 ? 85 : 105) && boss.grounded) {
+                    boss.vy = -14.2; boss.grounded = false; boss.jumpTimer = 0;
+                }
+            }
+            boss.vy += 0.6; boss.y += boss.vy;
+            if (boss.y >= 440 - boss.h) { boss.y = 440 - boss.h; boss.vy = 0; boss.grounded = true; }
+            if (boss.type >= 3 && boss.grounded && boss.charging === 0 && boss.invuln === 0) {
+                boss.fireTimer++;
+                if (boss.fireTimer > (boss.type === 4 ? 80 : 105)) {
+                    boss.fireTimer = 0; boss.charging = 28; boss.dir = (player.x < boss.x) ? -1 : 1;
+                }
+            }
+            if (checkCollide(player, boss)) {
+                const playerBottom = player.y + player.h;
+                if (playerBottom <= boss.y + boss.h * 0.48 && player.vy > 1) {
+                    if (boss.invuln === 0) {
+                        boss.hp--; boss.invuln = 26;
+                        document.getElementById('boss-hp').textContent = boss.hp;
+                        spawnParticles(boss.x + boss.w / 2, boss.y, '#facc15', 22);
+                    }
+                    player.vy = -13.8; player.jumpCount = 1; player.invuln = 45;
+                    if (boss.hp <= 0) handleBossDefeated();
+                } else if (boss && boss.invuln === 0) {
+                    takeDamage(false); animId = requestAnimationFrame(update); return;
+                }
+            }
+        }
+
+        for (let i = bossFireballs.length - 1; i >= 0; i--) {
+            let fb = bossFireballs[i];
+            fb.x += fb.vx; fb.y += fb.vy;
+            if (fb.x < -20 || fb.x > canvas.width + 20 || fb.y < -20) { bossFireballs.splice(i, 1); continue; }
+            if (checkCollide(player, { x: fb.x - fb.r + 3, y: fb.y - fb.r + 3, w: fb.r * 2 - 6, h: fb.r * 2 - 6 })) {
+                takeDamage(false); animId = requestAnimationFrame(update); return;
+            }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let pt = particles[i];
+            pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.3; pt.life--;
+            if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        draw();
+        animId = requestAnimationFrame(update);
+    }
+
+    function handleBossDefeated() {
+        if (!boss) return;
+        if (boss.type === 1) unlockAchievement('firstBoss');
+        spawnParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#f43f5e', 55);
+        boss = null; bossFireballs = [];
+        document.getElementById('boss-hp-box').style.display = 'none';
+        if (currentLevel === 19 || currentLevel === 21) goNextLevel();
+        else {
+            dynamicFlags.push({ x: 480, y: 400, w: 40, h: 40 });
+            document.getElementById('status-msg').textContent = "🎉 魔王已擊敗！快去觸碰中央的綠色過關旗幟！";
+        }
+    }
+
+    // ==========================================
+    // 6. 精緻角色與怪物繪製引擎
+    // ==========================================
+    function drawFlag(x, y) {
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + 16, y, 5, tileSize);
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.moveTo(x + 21, y + 2); ctx.lineTo(x + 44, y + 12); ctx.lineTo(x + 21, y + 22); ctx.fill();
+    }
+
+    function drawEnemy(e) {
+        const cx = e.x + e.w / 2;
+        if (e.kind === 'goblin') {
+            const step = Math.sin(frameCount * 0.25) * 3;
+            ctx.fillStyle = '#16a34a'; ctx.fillRect(e.x + 6, e.y + 16, 22, 14);
+            ctx.fillStyle = '#713f12'; ctx.fillRect(e.x + 7, e.y + 29 + step * 0.4, 8, 7); ctx.fillRect(e.x + 19, e.y + 29 - step * 0.4, 8, 7);
+            ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(cx, e.y + 12, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(e.x + 2, e.y + 8); ctx.lineTo(e.x + 10, e.y + 10); ctx.lineTo(e.x + 8, e.y + 16); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(e.x + 32, e.y + 8); ctx.lineTo(e.x + 24, e.y + 10); ctx.lineTo(e.x + 26, e.y + 16); ctx.fill();
+            ctx.fillStyle = '#64748b'; ctx.fillRect(e.x + 7, e.y + 2, 20, 6);
+            const ex = e.dir > 0 ? 3 : -3;
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(cx - 5 + ex, e.y + 9, 4, 4); ctx.fillRect(cx + 2 + ex, e.y + 9, 4, 4);
+        } else if (e.kind === 'bat') {
+            const wing = Math.sin(frameCount * 0.35 + e.phase) * 8;
+            ctx.fillStyle = '#4c1d95';
+            ctx.beginPath(); ctx.moveTo(cx, e.y + 14); ctx.lineTo(e.x - 10, e.y + 4 + wing); ctx.lineTo(e.x + 4, e.y + 22); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(cx, e.y + 14); ctx.lineTo(e.x + e.w + 10, e.y + 4 + wing); ctx.lineTo(e.x + e.w - 4, e.y + 22); ctx.fill();
+            ctx.fillStyle = '#7e22ce'; ctx.beginPath(); ctx.arc(cx, e.y + 14, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(cx - 8, e.y + 6); ctx.lineTo(cx - 4, e.y - 4); ctx.lineTo(cx - 1, e.y + 6); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(cx + 8, e.y + 6); ctx.lineTo(cx + 4, e.y - 4); ctx.lineTo(cx + 1, e.y + 6); ctx.fill();
+            ctx.fillStyle = '#f43f5e'; ctx.fillRect(cx - 5, e.y + 11, 3, 3); ctx.fillRect(cx + 2, e.y + 11, 3, 3);
+        } else if (e.kind === 'mage') {
+            ctx.fillStyle = '#312e81'; ctx.beginPath(); ctx.moveTo(cx, e.y + 14); ctx.lineTo(e.x + 3, e.y + 38); ctx.lineTo(e.x + 31, e.y + 38); ctx.fill();
+            ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(cx, e.y + 14, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#6d28d9'; ctx.beginPath(); ctx.moveTo(cx, e.y - 8); ctx.lineTo(e.x + 4, e.y + 9); ctx.lineTo(e.x + 30, e.y + 9); ctx.fill();
+            ctx.fillRect(e.x + 2, e.y + 8, 30, 3);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - 4 + e.dir * 2, e.y + 12, 3, 3); ctx.fillRect(cx + 2 + e.dir * 2, e.y + 12, 3, 3);
+            ctx.fillStyle = '#b45309'; const sx = e.dir > 0 ? e.x + 30 : e.x + 2; ctx.fillRect(sx, e.y + 6, 3, 28);
+            ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(sx + 1.5, e.y + 5, 5, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingEnabled = (drawMode === 'smooth');
+
+        if (currentLevel < 4) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.fillRect(120, 60, 90, 24); ctx.fillRect(140, 46, 50, 18);
+            ctx.fillRect(580, 85, 110, 28); ctx.fillRect(605, 68, 60, 20);
+        }
+
+        const map = levels[currentLevel];
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                let x = c * tileSize, y = r * tileSize, cell = map[r][c];
+                if (cell === '1') {
+                    ctx.fillStyle = currentLevel >= 20 ? '#581c87' : (currentLevel >= 4 ? '#475569' : '#d97706');
+                    ctx.fillRect(x, y, tileSize, tileSize);
+                    ctx.fillStyle = currentLevel >= 20 ? '#c084fc' : (currentLevel >= 4 ? '#94a3b8' : '#10b981');
+                    ctx.fillRect(x, y, tileSize, 7);
+                    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.strokeRect(x, y, tileSize, tileSize);
+                } else if (cell === '2') {
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.beginPath(); ctx.moveTo(x + 2, y + tileSize); ctx.lineTo(x + tileSize / 2, y + 10); ctx.lineTo(x + tileSize - 2, y + tileSize); ctx.fill();
+                } else if (cell === '4') {
+                    ctx.fillStyle = '#f43f5e'; ctx.fillRect(x + 4, y + 22, 32, 8);
+                    ctx.fillStyle = '#facc15'; ctx.fillRect(x + 10, y + 30, 20, 10);
+                } else if (cell === '5') {
+                    ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 6, y + 26, 28, 14);
+                    ctx.fillStyle = '#f43f5e'; ctx.fillRect(x + 12, y + 22, 16, 4);
+                } else if (cell === '6') {
+                    ctx.fillStyle = '#ef4444'; ctx.fillRect(x, y + 8, tileSize, tileSize - 8);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(x, y + 8 + Math.sin((frameCount + c * 10) * 0.15) * 3, tileSize, 5);
+                } else if (cell === 'F') drawFlag(x, y);
+            }
+        }
+
+        dynamicFlags.forEach(df => {
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.8)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(df.x + 20, df.y + 20, 26 + Math.sin(frameCount * 0.15) * 4, 0, Math.PI * 2); ctx.stroke();
+            drawFlag(df.x, df.y);
+        });
+
+        movingPlatforms.forEach(mp => {
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
+            ctx.fillStyle = '#e0f2fe'; ctx.fillRect(mp.x, mp.y, mp.w, 4);
+        });
+
+        coins.forEach(coin => {
+            if (!coin.collected) {
+                let pulse = Math.sin(frameCount * 0.1) * 2;
+                ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(coin.x + 10, coin.y + 10, 9 + pulse * 0.3, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2; ctx.stroke();
+            }
+        });
+
+        for (let ft of fireTraps) {
+            if (ft.active) {
+                let flicker = Math.sin(frameCount * 0.6) * 6;
+                ctx.fillStyle = '#f43f5e'; ctx.fillRect(ft.x, ft.baseY - 98 + flicker, ft.w, 98 - flicker);
+                ctx.fillStyle = '#fb923c'; ctx.fillRect(ft.x + 5, ft.baseY - 78 + flicker, ft.w - 10, 78 - flicker);
+                ctx.fillStyle = '#fef08a'; ctx.fillRect(ft.x + 9, ft.baseY - 48, ft.w - 18, 48);
+            } else if (ft.timer > 115) {
+                ctx.fillStyle = '#fb923c'; ctx.fillRect(ft.x + 8, ft.baseY - 18, 8, 8);
+            }
+        }
+
+        patrolFireballs.forEach(pf => {
+            ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r * 0.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        enemies.forEach(drawEnemy);
+
+        enemyProjectiles.forEach(ep => {
+            ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(ep.x, ep.y, ep.r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f5d0fe'; ctx.beginPath(); ctx.arc(ep.x, ep.y, ep.r * 0.45, 0, Math.PI * 2); ctx.fill();
+        });
+
+        playerArrows.forEach(ar => {
+            ctx.fillStyle = '#facc15'; ctx.fillRect(ar.x, ar.y + 1, ar.w, 4);
+            ctx.fillStyle = '#e2e8f0';
+            if (ar.vx > 0) {
+                ctx.beginPath(); ctx.moveTo(ar.x + ar.w, ar.y - 2); ctx.lineTo(ar.x + ar.w + 8, ar.y + 3); ctx.lineTo(ar.x + ar.w, ar.y + 8); ctx.fill();
+            } else {
+                ctx.beginPath(); ctx.moveTo(ar.x, ar.y - 2); ctx.lineTo(ar.x - 8, ar.y + 3); ctx.lineTo(ar.x, ar.y + 8); ctx.fill();
+            }
+        });
+
+        if (boss) {
+            ctx.fillStyle = boss.invuln % 4 > 1 ? '#ffffff' : (boss.charging > 0 ? '#ff6b6b' : (boss.type === 1 ? '#dc2626' : boss.type === 2 ? '#1e293b' : boss.type === 3 ? '#7f1d1d' : '#4c1d95'));
+            ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
+            ctx.fillStyle = boss.type === 4 ? '#38bdf8' : '#facc15';
+            ctx.fillRect(boss.x + 8, boss.y - 10, 10, 10); ctx.fillRect(boss.x + boss.w - 18, boss.y - 10, 10, 10);
+            if (boss.type >= 3) ctx.fillRect(boss.x + boss.w / 2 - 6, boss.y - 14, 12, 14);
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(boss.x + 15, boss.y + 20, 12, 12); ctx.fillRect(boss.x + boss.w - 27, boss.y + 20, 12, 12);
+            ctx.fillStyle = boss.type === 4 ? '#38bdf8' : 'red'; ctx.fillRect(boss.x + 19, boss.y + 24, 5, 5); ctx.fillRect(boss.x + boss.w - 23, boss.y + 24, 5, 5);
+            if (boss.charging > 0) {
+                ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(boss.x + boss.w / 2, boss.y + boss.h - 24, 12 + Math.sin(frameCount) * 3, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        bossFireballs.forEach(fb => {
+            ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(fb.x, fb.y, fb.r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(fb.x, fb.y, fb.r * 0.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        if (playerSprite) {
+            ctx.save();
+            if (player.invuln > 0 && frameCount % 4 < 2) ctx.globalAlpha = 0.55;
+            if (player.facing === -1) { ctx.translate(player.x + player.w, player.y); ctx.scale(-1, 1); ctx.drawImage(playerSprite, 0, 0, player.w, player.h); }
+            else ctx.drawImage(playerSprite, player.x, player.y, player.w, player.h);
+            ctx.restore();
+
+            if (shieldTimer > 0) {
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.95)'; ctx.fillStyle = 'rgba(16, 185, 129, 0.2)'; ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (dashTimer > 0) {
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.95)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 26, 0, Math.PI * 2); ctx.stroke();
+            } else if (eggGoldenAura) {
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.95)'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 24, 0, Math.PI * 2); ctx.stroke();
+            }
+        }
+
+        particles.forEach(pt => { ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size); });
+    }
+
+    // ==========================================
+    // 7. 頁面切換邏輯
+    // ==========================================
+    const pageEditor = document.getElementById('page-editor');
+    const pageGame = document.getElementById('page-game');
+
+    document.getElementById('go-game-btn').onclick = () => {
+        playerSprite = createPlayerSprite();
+        pageEditor.classList.remove('active'); pageGame.classList.add('active');
+        if (animId) cancelAnimationFrame(animId);
+        spentCoins = 0; collectedCoinsTotal = 0;
+        gameClearedRoute = null; unlockedLevels = new Set([0]);
+        elapsedRunMs = 0;
+        lastTimerTick = Date.now();
+        resetAchievements();
+        loadLevel(0, false, false);
+        gameRunning = true; update();
+    };
+
+    document.getElementById('continue-game-btn').onclick = () => {
+        const save = getUserSaveData(currentUser, difficulty);
+        if (!save) return;
+        playerSprite = createPlayerSprite();
+        pageEditor.classList.remove('active'); pageGame.classList.add('active');
+        if (animId) cancelAnimationFrame(animId);
+        difficulty = save.difficulty || difficulty;
+        syncDifficultyButtons();
+        collectedCoinsTotal = save.collectedCoinsTotal || 0;
+        spentCoins = save.spentCoins || 0;
+        elapsedRunMs = save.elapsedRunMs || 0;
+        lastTimerTick = Date.now();
+        unlockedLevels = new Set(save.unlockedLevels || [0]);
+        gameClearedRoute = save.gameClearedRoute || null;
+        eggGoldenAura = Boolean(save.eggGoldenAura);
+        resetAchievements();
+        if (save.achievements) {
+            Object.entries(save.achievements).forEach(([k, v]) => {
+                if (achievements[k]) achievements[k].unlocked = Boolean(v);
+            });
+        }
+        loadLevel(save.currentLevel || 0, false, false);
+        gameRunning = true; update();
+    };
+
+    document.getElementById('back-editor-btn').onclick = () => {
+        if (currentUser) saveProgress(false);
+        gameRunning = false; setShopOpen(false); setAchOpen(false);
+        if (animId) cancelAnimationFrame(animId);
+        pageGame.classList.remove('active'); pageEditor.classList.add('active');
+        syncDifficultyButtons();
+        refreshAccountUI();
+    };
+
+    levelSelect.onchange = () => {
+        const target = parseInt(levelSelect.value);
+        if (!unlockedLevels.has(target)) return;
+        document.activeElement.blur();
+        setShopOpen(false); setAchOpen(false);
+        if (animId) cancelAnimationFrame(animId);
+        lastTimerTick = Date.now();
+        loadLevel(target, false, false);
+        gameRunning = true; update();
+    };
+
+    syncDifficultyButtons();
+    refreshAccountUI();
+</script>
+</body>
+</html>
